@@ -1,10 +1,20 @@
 # OpenThematic
 
+## 2.1.0-rc.1 · Thematic analysis
+
+Follow the guided actions on the start page. Coverage counts original passages with a code applied directly or to a quotation. Joint review counts only current review marks for both coders. Neither is a reliability score.
+
+Under **Theme network**, search by passage, reference, source, code or theme. Filter by coder or incomplete path and download matching assignments as CSV.
+
+Under **Research report**, export text and multi-coder assignments as QDPX. Full source text is included. Memos are opt-in. The codebook is flat. Use evidence CSV for hierarchy and an encrypted backup for the full workspace. Interchange is export-only. Tested for XML parsing, Unicode offsets, repeated spans and reference integrity. External application compatibility still needs independent validation.
+
+در «شبکه مضامین» مسیر هر عبارت تا مضمون فراگیر را جست‌وجو کنید. در «گزارش و خروجی» فایل QDPX شامل متن کامل و کدگذاری هر دو نفر است. یادداشت‌ها اختیاری‌اند. برای حفظ ساختار مضامین، خروجی شواهد و برای ادامه کار، پشتیبان رمزگذاری‌شده بگیرید.
+
 [Launch the workspace](https://seyyedalimarandi.github.io/OpenThematic/) · [فارسی](README.fa.md)
 
 Build the standalone file with `python3 scripts/build_single.py` from this directory.
 
-Local-first guided academic manuscript and qualitative coding workspace for Persian, Arabic, and English research texts. **Development preview (v2.0.0-rc.1).** It is an independent open-source tool, not affiliated with OpenAI or any proprietary qualitative-analysis product.
+Local-first guided academic manuscript and qualitative coding workspace for Persian, Arabic, and English research texts. **Development preview (v2.1.0-rc.1).** It is an independent open-source tool, not affiliated with OpenAI or any proprietary qualitative-analysis product.
 
 The v0.9 interface includes original local vector icons, accessible navigation, a visual research workflow, responsive cards, and light/dark styling.
 
