@@ -6,6 +6,19 @@
 
 OpenThematic is a small JavaScript library for researchers coding Persian and Arabic texts. It keeps source passages separate from normalized code labels and lets two coders compare decisions on passages they have both reviewed. It has no package dependencies.
 
+## Used in OpenArticle (پژوه‌نگار)
+
+[OpenArticle](https://seyyedalimarandi.github.io/OpenArticle/) uses this library for three operations in its thematic analysis interface. They compute paired-review agreement (agreementReport), retrieve coded excerpts through the theme hierarchy (themeEvidence), and flag missing definitions, unused codes and coverage gaps (themeDiagnostics). This is a first-party integration maintained by the same project owner. The rest of the application has a separate codebase.
+
+### Public history and verification
+
+1. The [earlier public engine](https://github.com/SeyyedAliMarandi/seyyedalimarandi.github.io/blob/0a4989b1cebbfb632b62bd807279c6391c0e4d15/OpenArticle/core.js) was present in the OpenArticle distribution by 1 January 2027. The standalone repository preserves the original MIT notice and source. This date describes a verifiable snapshot.
+2. The [web integration](https://github.com/SeyyedAliMarandi/seyyedalimarandi.github.io/commit/d6f3d499a34c696777a464d441624fa8f20ea1d0) loads a [locally packaged copy](https://github.com/SeyyedAliMarandi/seyyedalimarandi.github.io/blob/d6f3d499a34c696777a464d441624fa8f20ea1d0/OpenArticle/openthematic-dbf1a37.js) of [core.js at dbf1a37](https://github.com/SeyyedAliMarandi/OpenThematic/blob/dbf1a374483bff925cc3873ed0a938abbdaffce7/core.js) with an integrity check. Changes to this repository do not automatically update deployed applications.
+3. On startup the adapter compares the three operations on a synthetic sample before switching implementations. The footer displays **OpenThematic · dbf1a37** only after activation. The host retains its existing functions if the adapter cannot load or the compatibility check fails. The adapter sends no research data to GitHub.
+4. To reproduce the public calculation, run `node --test` and `node examples/seminar.js`. The latter returns eight paired observations, seven agreements and κ = 0.75. See [the worked study](STUDY.md) for the calculation.
+
+گزارش توافق دو کدگذار، بازیابی شواهد مضمون‌ها و کنترل کیفیت کدگذاری در نسخهٔ وب پژوه‌نگار به این هسته متصل شده‌اند. شناسهٔ نسخه در پایین صفحه پس از موفقیت آزمون سازگاری ظاهر می‌شود. مخزن مستقل است و تغییرات آن پس از بررسی به پژوه‌نگار منتقل می‌شوند.
+
 ## Run locally
 
 Use Node.js 24 from the repository root. No install step or API key is required.
