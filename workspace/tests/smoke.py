@@ -27,7 +27,9 @@ try:
         assert page.locator(".cloud-status").is_visible()
         if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#demo").click()
+        page.locator(".source-options > summary").click()
         assert page.locator(".import-strip").is_visible()
+        page.locator(".source-options > summary").click()
         page.locator("#mobile-nav").click()
         page.locator("nav [data-view=citations]").click()
         assert "مرندی" in page.locator(".citation-card .citation-preview").inner_text()
@@ -71,7 +73,7 @@ try:
         page.locator("#modal textarea").fill("First segment\nSecond segment")
         page.locator("#confirm").click()
         assert page.locator(".segment").count()==2
-        page.get_by_role("button",name="+ New code",exact=True).click()
+        page.get_by_role("button",name="New code",exact=True).click()
         page.locator("#modal input").first.fill("Example code")
         page.locator("#modal textarea").fill("Synthetic definition")
         page.locator("#confirm").click()
@@ -202,7 +204,7 @@ try:
         assert page.get_by_role("button",name="Load article exercise").is_visible()
         page.get_by_role("button",name="Load article exercise").click()
         assert page.locator(".segment").count()==94
-        assert page.get_by_role("button",name="+ New code",exact=True).is_visible()
+        assert page.get_by_role("button",name="New code",exact=True).is_visible()
         page.locator("#mobile-nav").click()
         page.locator("nav [data-view=themes]").click()
         assert page.locator(".theme-graph").count()==1
