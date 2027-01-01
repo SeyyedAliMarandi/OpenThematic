@@ -1,0 +1,14 @@
+{
+  "name": "openthematic",
+  "version": "2.0.0-rc.1",
+  "private": true,
+  "description": "Local-first guided academic writing and qualitative thematic analysis",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/core.js && node --check src/article-sample.js && node --check src/article.js && node --check src/article-ui.js && node --check src/app.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

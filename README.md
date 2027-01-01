@@ -1,10 +1,29 @@
 # OpenThematic
 
-[Interactive demo](https://seyyedalimarandi.github.io/OpenThematic/) · [العربية](README.ar.md) · [Study and citation](STUDY.md) · [Contribute](CONTRIBUTING.md)
+[Open the research workspace](https://seyyedalimarandi.github.io/OpenThematic/) · [العربية](README.ar.md) · [Study and citation](STUDY.md) · [Contribute](CONTRIBUTING.md)
 
 [راهنمای فارسی](README.fa.md) · [Worked examples](examples) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
-OpenThematic is a small JavaScript library for researchers coding Persian and Arabic texts. It keeps source passages separate from normalized code labels and lets two coders compare decisions on passages they have both reviewed. It has no package dependencies.
+## Research workspace · 2.0 release candidate
+
+[Start in your browser](https://seyyedalimarandi.github.io/OpenThematic/) · [Workspace source](workspace/) · [راهنمای فارسی](workspace/README.fa.md) · [Sample provenance](workspace/docs/ARTICLE-SAMPLE.md)
+
+Create a project or load the published article exercise. Trace 94 passages through 104 coding assignments to 63 basic, 10 organizing and 2 global themes. Inspect the evidence, edit codes, compare independent reviews and export a report. Switch between Persian and English in the header. Save an encrypted backup before closing the tab. Cloud and external integrations require the optional local companion.
+
+Run locally from the repository root with Python 3 and Node.js 20+.
+
+```sh
+cd workspace
+npm test
+python3 scripts/build_single.py
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/ or use the generated OpenThematic.html offline. The MIT software license excludes article content. See the [font license](workspace/assets/FONT-LICENSE.txt).
+
+## Standalone library
+
+The root package is a small JavaScript library for researchers coding Persian and Arabic texts. It keeps source passages separate from normalized code labels and lets two coders compare decisions on passages they have both reviewed. It has no package dependencies.
 
 ## Used in OpenArticle (پژوه‌نگار)
 
@@ -24,7 +43,7 @@ OpenThematic is a small JavaScript library for researchers coding Persian and Ar
 Use Node.js 24 from the repository root. No install step or API key is required.
 
 ```sh
-node --test
+node --test *.test.js
 node examples/discussion.js
 node examples/labels.js
 ```

@@ -1,0 +1,7 @@
+# Security and privacy
+Please report vulnerabilities privately to the actual repository maintainer using GitHub private vulnerability reporting if enabled; do not post research data in issues.
+Threat model: encrypted export protects the stored backup against someone lacking a strong passphrase. The implementation uses native Web Crypto, AES-GCM 256, 96-bit random IV, 128-bit random salt and PBKDF2-SHA256 (600,000 iterations). The project is plaintext in browser memory while unlocked. No analytics or tracking is bundled. The standalone build disallows network connections via CSP; the hosted build permits same-origin connections for the optional local companion. No independent audit has been performed. Users must trust their browser/device and preserve passphrases; no recovery mechanism.
+Do not place sensitive research content, tokens, credentials or exports in the source tree or public issue tracker. Redact examples and use synthetic text.
+
+## Optional integration bridge (v0.3)
+The local companion binds only to loopback, validates Host and Origin plus an ephemeral token, serves allowlisted files, and does not store or log user requests. Explicitly enabling cloud AI permits selected excerpts and code definitions to be sent to the provider after confirmation. Bibliographic queries go to public metadata services. Use offline builds for confidential research; no independent security audit has been completed. Do not expose the companion over the network.

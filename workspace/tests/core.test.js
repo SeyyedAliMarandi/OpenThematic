@@ -1,0 +1,68 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const OT=require('../src/core');
+test('Persian Arabic normalization',()=>assert.equal(OT.norm(' كِتاب هاي '),'کتاب های'));
+test('import text and schema validation',()=>{let p=OT.empty();OT.addDoc(p,'D','first\n\n second ');assert.equal(p.segments.length,2);assert.equal(p.segments[1].text,'second');assert.equal(OT.validate(p),p)});
+test('unique codes and hierarchy',()=>{let p=OT.empty(),g=OT.addTheme(p,'global','global'),o=OT.addTheme(p,'org','organizing',g.id),b=OT.addTheme(p,'basic','base',o.id);OT.addCode(p,'ك', '',b.id);assert.throws(()=>OT.addCode(p,'ک'));assert.throws(()=>OT.addTheme(p,'bad','base',g.id));assert.equal(OT.validate(p),p)});
+test('assignment toggles and coder isolation',()=>{let p=OT.empty();OT.addDoc(p,'D','one');let c=OT.addCode(p,'x'),s=p.segments[0];OT.toggle(p,s.id,c.id,'A');OT.toggle(p,s.id,c.id,'B');OT.toggle(p,s.id,c.id,'A');assert.deepEqual(p.assignments,[{segment:s.id,code:c.id,coder:'B'}])});
+test('agreement excludes unreviewed segments and handles undefined kappa',()=>{let p=OT.empty();OT.addDoc(p,'D','one\ntwo\nthree\nfour\nfive');let c=OT.addCode(p,'x');for(let s of p.segments.slice(0,4))for(let k of ['A','B'])OT.reviewed(p,s.id,k,true);for(let i of [0,1])OT.toggle(p,p.segments[i].id,c.id,'A');for(let i of [0,2])OT.toggle(p,p.segments[i].id,c.id,'B');for(let s of p.segments.slice(0,4))for(let k of ['A','B'])OT.reviewed(p,s.id,k,true);let a=OT.agreement(p,c.id);assert.equal(a.n,4);assert.equal(a.kappa,0);assert.equal(a.observed,.5);let x=OT.addCode(p,'y');assert.equal(OT.agreement(p,x.id).kappa,null)});
+test('agreement perfect nondegenerate',()=>{let p=OT.empty();OT.addDoc(p,'D','one\ntwo');let c=OT.addCode(p,'x');for(let s of p.segments)for(let k of ['A','B'])OT.reviewed(p,s.id,k,true);for(let k of ['A','B'])OT.toggle(p,p.segments[0].id,c.id,k);for(let s of p.segments)for(let k of ['A','B'])OT.reviewed(p,s.id,k,true);assert.equal(OT.agreement(p,c.id).kappa,1)});
+test('CSV formula injection mitigation and quoting',()=>{assert.equal(OT.csvCell('=2+3'),"\"'=2+3\"");assert.equal(OT.csvCell('a"b'),'"a""b"');assert.ok(OT.csv(OT.empty()).startsWith('\uFEFF'))});
+test('invalid assignments rejected',()=>{let p=OT.empty();p.assignments.push({segment:'missing',code:'missing',coder:'A'});assert.throws(()=>OT.validate(p))});
+test('encrypted round trip; wrong password fails; random salt and IV',async()=>{let p=OT.empty();OT.addDoc(p,'Synthetic','confidential-example');const pass='synthetic-long-passphrase';let e=await OT.encrypt(p,pass),f=await OT.encrypt(p,pass);assert.notEqual(e,f);assert.ok(!e.includes('confidential-example'));assert.deepEqual(await OT.decrypt(e,pass),p);await assert.rejects(OT.decrypt(e,'incorrect-passphrase'));});
+test('source metadata and old backup compatibility',()=>{let p=OT.empty();let d=OT.addDoc(p,'Synthetic source','Line A',{citation:'Fictional publisher',sourceType:'book',year:'2025'});assert.deepEqual(OT.sourceRows(p),[['Synthetic source','book','2025','Fictional publisher',1]]);delete d.citation;delete d.sourceType;delete d.year;assert.equal(OT.validate(p),p)});
+test('retrieval combines Persian normalization, citation, code and memo filter',()=>{let p=OT.empty();let d=OT.addDoc(p,'Synthetic','كتاب\nخانه',{citation:'Synthetic Bibliography'}),c=OT.addCode(p,'x');OT.toggle(p,p.segments[0].id,c.id,'A');OT.toggle(p,p.segments[1].id,c.id,'B');p.notes[p.segments[0].id]='memo';assert.equal(OT.retrieve(p,{query:'کتاب',code:c.id,memoOnly:true}).length,1);assert.equal(OT.retrieve(p,{query:'synthetic bibliography',document:d.id}).length,2);assert.equal(OT.retrieve(p,{code:c.id,coder:'B'})[0].text,'خانه')});
+test('analytics counts distinct segments, coder isolation and co-occurrences',()=>{let p=OT.empty();OT.addDoc(p,'D','one\ntwo\nthree');let x=OT.addCode(p,'X'),y=OT.addCode(p,'Y');OT.toggle(p,p.segments[0].id,x.id,'A');OT.toggle(p,p.segments[0].id,y.id,'A');OT.toggle(p,p.segments[1].id,x.id,'A');OT.toggle(p,p.segments[2].id,y.id,'B');OT.reviewed(p,p.segments[0].id,'A',true);let a=OT.analytics(p,'A');assert.equal(a.total,3);assert.equal(a.coded,2);assert.equal(a.reviewed,1);assert.deepEqual(a.frequency.map(c=>c.count),[2,1]);assert.deepEqual(a.pairs,[{a:'X',b:'Y',count:1}]);assert.deepEqual(a.documents,[{title:'D',total:3,coded:2}]);assert.equal(OT.analytics(p,'B').coded,1)});
+test('source export neutralizes formula input',()=>{assert.equal(OT.csvRows([['=danger']],['Title']),'\uFEFF"Title"\r\n"\'=danger"')});
+test('source validation rejects oversized metadata without mutating project',()=>{let p=OT.empty();assert.throws(()=>OT.addDoc(p,'D','text',{year:'x'.repeat(21)}));assert.equal(p.documents.length,0)});
+test('RIS and CSL metadata imports preserve bibliography without invented text',()=>{let ris='TY  - JOUR\nTI  - Synthetic title\nAU  - Test, A\nPY  - 2025\nDO  - 10.0000/example\nER  -';let d=OT.parseRIS(ris)[0];assert.equal(d.title,'Synthetic title');assert.equal(d.year,'2025');assert.equal(d.doi,'10.0000/example');let p=OT.empty();let source=OT.addSource(p,d);assert.equal(p.segments.length,0);OT.addSourceText(p,source.id,'First\nSecond');assert.equal(p.segments.length,2);assert.equal(OT.validate(p),p);let c=OT.parseCSL(JSON.stringify([{title:'Fictional book',author:[{family:'Example',given:'A'}],issued:{'date-parts':[[2024]]},DOI:'10.0000/demo'}]))[0];assert.equal(c.year,'2024');assert.equal(c.provider,'CSL JSON')});
+test('CSV parser supports quoted newlines, commas and escaped quotes',()=>{assert.deepEqual(OT.parseCSV('Text,Reference\r\n"line 1\nline 2, ""quoted""",p1\r\n'),[['Text','Reference'],['line 1\nline 2, "quoted"','p1']]);assert.throws(()=>OT.parseCSV('"unclosed'))});
+test('document extraction segments retain page references and reject invalid inputs',()=>{let p=OT.empty();OT.addSource(p,{title:'Fictional PDF',sourceType:'pdf'},[{ref:'p. 4',text:'Fictional data'}]);assert.equal(p.segments[0].ref,'p. 4');assert.throws(()=>OT.addSource(p,{title:'bad'},[{ref:'',text:''}]));assert.equal(p.documents.length,1)});
+test('seven citation patterns render without fabricating missing metadata',()=>{let p=OT.empty();let d=OT.addSource(p,{title:'Fictional Library Study',authors:'Example, A.; Writer, B.',year:'2025',journal:'Fictional Journal',volume:'3',issue:'2',pages:'10–15',doi:'10.0000/fake'});assert.equal(OT.citationStyles.length,7);assert.equal(OT.citation(d,'apa',1,'4').inText,'(Example & Writer, 2025, p. 4)');assert.equal(OT.citation(d,'ieee',2).inText,'[2]');assert.equal(OT.citation(d,'mla',1,'4').inText,'(Example & Writer 4)');assert.ok(OT.citation(d,'apa').bibliography.includes('https://doi.org/10.0000/fake'));let missing=OT.citation({title:'Synthetic'});assert.deepEqual(missing.missing,['authors','year']);assert.ok(!missing.bibliography.includes('undefined'))});
+test('translations preserve original text, reference and encryption',async()=>{let p=OT.empty();OT.addDoc(p,'D','Synthetic text');let s=p.segments[0];OT.setTranslations(p,[{id:s.id,text:'متن ساختگی'}],'fa');assert.equal(s.text,'Synthetic text');assert.equal(p.translations[s.id].fa,'متن ساختگی');assert.throws(()=>OT.setTranslations(p,[{id:'missing',text:'bad'}],'en'));assert.deepEqual(await OT.decrypt(await OT.encrypt(p,'synthetic-passphrase'),'synthetic-passphrase'),p)});
+test('bibliographic import retains structured details',()=>{let [d]=OT.parseCSL(JSON.stringify([{title:'Fictional',type:'article-journal',author:[{given:'Ada',family:'Example'}],publisher:'Synthetic',volume:'3',issue:'5',page:'3–8'}]));assert.equal(d.authors,'Example, Ada');assert.equal(d.pages,'3–8');let p=OT.empty();assert.equal(OT.addSource(p,d).publisher,'Synthetic')});
+test('reviewer copy strips assignments, review markers, notes and translations',()=>{let p=OT.empty();OT.addDoc(p,'Fictional','example');let s=p.segments[0],c=OT.addCode(p,'code');OT.toggle(p,s.id,c.id,'A');OT.reviewed(p,s.id,'A',true);p.notes[s.id]='synthetic memo';OT.setTranslations(p,[{id:s.id,text:'synthetic translation'}],'en');let out=OT.reviewerCopy(p);assert.deepEqual(out.assignments,[]);assert.deepEqual(out.reviewed,[]);assert.deepEqual(out.notes,{});assert.deepEqual(out.translations,{});assert.deepEqual(out.segments,p.segments);out.segments[0].text='edited';assert.equal(p.segments[0].text,'example')});
+test('reviewer merge maps coder A to B without overwriting A or notes',()=>{let p=OT.empty();OT.addDoc(p,'Fictional','one\ntwo');let c=OT.addCode(p,'code'),[a,b]=p.segments;OT.toggle(p,a.id,c.id,'A');p.notes[a.id]='memo';let r=OT.reviewerCopy(p);OT.toggle(r,b.id,c.id,'A');OT.reviewed(r,b.id,'A',true);assert.equal(OT.reviewMerge(p,r,'A','B',{preview:true}).conflict,false);assert.equal(p.assignments.length,1);OT.reviewMerge(p,r);assert.deepEqual(p.assignments,[{segment:a.id,code:c.id,coder:'A'},{segment:b.id,code:c.id,coder:'B'}]);assert.equal(p.notes[a.id],'memo');assert.equal(p.reviewed.length,1);assert.ok(OT.isReviewed(p,b.id,'B'))});
+test('reviewer merge rejects revised source or codebook and unapproved conflicts',()=>{let p=OT.empty();OT.addDoc(p,'Fictional','one\ntwo');let c=OT.addCode(p,'code'),[a,b]=p.segments;OT.toggle(p,a.id,c.id,'B');let r=OT.reviewerCopy(p);OT.toggle(r,b.id,c.id,'A');OT.reviewed(r,b.id,'A',true);assert.equal(OT.reviewMerge(p,r,'A','B',{preview:true}).conflict,true);assert.throws(()=>OT.reviewMerge(p,r),/explicit replacement/);r.codes[0].name='changed';assert.throws(()=>OT.reviewMerge(p,r,'A','B',{replace:true}),/revision differs/);r.codes[0].name='code';OT.reviewMerge(p,r,'A','B',{replace:true});assert.deepEqual(p.assignments,[{segment:b.id,code:c.id,coder:'B'}])});
+
+test('review stamps reject edits to text, locator, source, codebook, assignments and legacy marks',()=>{
+ const p=OT.empty(),d=OT.addDoc(p,'Synthetic','one\ntwo'),c=OT.addCode(p,'X'),[a,b]=p.segments;
+ const mark=()=>{for(const s of p.segments)for(const k of ['A','B'])OT.reviewed(p,s.id,k,true)};
+ mark();assert.equal(OT.agreement(p,c.id).n,2);
+ a.text='revised';assert.equal(OT.agreement(p,c.id).n,1);OT.pruneReviews(p);a.text='one';assert.equal(OT.agreement(p,c.id).n,1);
+ mark();a.ref='new';assert.equal(OT.agreement(p,c.id).n,1);
+ mark();c.description='definition revised';assert.equal(OT.agreement(p,c.id).n,0);
+ mark();OT.toggle(p,a.id,c.id,'A');assert.equal(OT.agreement(p,c.id).n,1);assert.equal(OT.analytics(p,'A').reviewed,1);
+ mark();d.title='changed';assert.equal(OT.agreement(p,c.id).n,0);
+ mark();OT.addCode(p,'Y');assert.equal(OT.agreement(p,c.id).n,0);
+ p.reviewed=[{segment:b.id,coder:'A'},{segment:b.id,coder:'B'}];assert.equal(OT.agreement(p,c.id).n,0);
+ mark();assert.equal(OT.agreement(p,c.id).n,2);
+});
+
+test('Persian Arabic comma separates surname, and author-order styles preserve family name',()=>{
+ const d={authors:'مرندی، سید علی',year:'1402',title:'نمونه'};
+ for(const style of ['apa','persian','chicago','harvard','mla']){
+  const cite=OT.citation(d,style);assert.ok(cite.inText.includes('مرندی'));assert.ok(!cite.inText.includes('علی'));assert.ok(cite.bibliography.includes('مرندی، سید علی'));
+ }
+ assert.equal(OT.citation({authors:'Seyyed Ali Marandi',year:'2023'},'apa').inText,'(Marandi, 2023)');
+ assert.equal(OT.citation({authors:'مرندی، سید علی؛ شریعت، فرشاد',year:'1402'},'persian').inText,'(مرندی & شریعت، 1402)');
+});
+test('workspace keeps source, codebook, assignments and reviews isolated even when loading copies',()=>{
+ const a=OT.empty();a.title='Research A';OT.addDoc(a,'A','one');const c=OT.addCode(a,'Example');OT.toggle(a,a.segments[0].id,c.id,'A');OT.reviewed(a,a.segments[0].id,'A',true);
+ const w=OT.workspace(a),one=w.active;const x=OT.addProject(w,a);x.project.segments[0].text='two';x.project.codes[0].name='Different';x.project.notes[x.project.segments[0].id]='private B';
+ OT.toggle(x.project,x.project.segments[0].id,c.id,'A');assert.equal(x.project.assignments.length,0);
+ const original=OT.selectProject(w,one).project;assert.equal(original.segments[0].text,'one');assert.equal(original.codes[0].name,'Example');assert.equal(original.assignments.length,1);assert.equal(OT.analytics(original).reviewed,1);assert.deepEqual(original.notes,{});
+ assert.throws(()=>OT.selectProject(w,'unknown'));assert.equal(w.active,one);
+ OT.removeProject(w,x.id);assert.equal(w.projects.length,1);assert.throws(()=>OT.removeProject(w,one));
+});
+test('encrypted workspace roundtrip, isolated import, project compatibility and invalid archive rejection',async()=>{
+ const p=OT.empty();p.title='Sensitive test A';OT.addDoc(p,'D','private A');const w=OT.workspace(p);const first=w.active;
+ const b=OT.addProject(w,OT.empty());b.project.title='Sensitive test B';OT.addDoc(b.project,'E','private B');
+ const pass='synthetic-long-workspace-passphrase',encrypted=await OT.encryptWorkspace(w,pass);
+ assert.ok(!encrypted.includes('private A')&&!encrypted.includes('Sensitive test B'));
+ const restored=await OT.decryptWorkspace(encrypted,pass);assert.deepEqual(restored,w);
+ await assert.rejects(OT.decryptWorkspace(encrypted,'incorrect-long-passphrase'));await assert.rejects(OT.decrypt(encrypted,pass));
+ const single=await OT.encrypt(p,pass);assert.deepEqual(await OT.decrypt(single,pass),p);await assert.rejects(OT.decryptWorkspace(single,pass));
+ const merged=OT.workspace(OT.empty());OT.mergeWorkspace(merged,restored);assert.equal(merged.projects.length,3);assert.equal(OT.activeProject(merged).project.title,'Sensitive test B');assert.notEqual(merged.active,restored.active);
+ const bad=JSON.parse(JSON.stringify(w));bad.projects[1].id=first;assert.throws(()=>OT.validateWorkspace(bad));bad.projects[1].id='other';bad.active='missing';assert.throws(()=>OT.validateWorkspace(bad));
+});
