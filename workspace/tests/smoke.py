@@ -11,14 +11,15 @@ try:
         page.on("request",lambda r: requests.append(r.url))
         page.goto("http://127.0.0.1:8765")
         assert page.locator("nav button svg.ui-icon").count()==19
-        assert page.locator(".path-list button").count()==5
+        assert page.locator(".path-list button").count()==7
         assert page.locator("#sidebar").is_hidden()
         assert page.locator(".path-hero").is_visible()
         assert page.locator("svg.ui-icon:not([aria-hidden='true'])").count()==0
         assert page.locator("#save svg.ui-icon").count()==1
         page.locator("#mobile-nav").click()
         page.locator("nav [data-view=guide]").click()
-        assert page.locator(".guide-step").count()==6
+        assert page.locator(".guide-step").count()==7
+        page.locator(".guide-nav button").last.click()
         page.locator(".guide-nav button").last.click()
         assert page.locator(".upload-drop").is_visible()
         page.locator("#mobile-nav").click()

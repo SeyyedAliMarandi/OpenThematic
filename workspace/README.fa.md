@@ -1,17 +1,19 @@
 # OpenThematic — میز کار پژوهش کیفی
-نسخه آزمایشی ۰٫۶٫۰، نرم‌افزار مستقل و متن‌باز برای تحلیل مضمون و کدگذاری متون فارسی، عربی و انگلیسی.
+نسخه آزمایشی ۲٫۳، نرم‌افزار مستقل و متن‌باز برای تحلیل مضمون و کدگذاری متون فارسی، عربی و انگلیسی.
 
-## 2.2.0-rc.1 · Guided thematic analysis
+[Live workspace](https://seyyedalimarandi.github.io/OpenThematic/) · [Standalone edition](https://seyyedalimarandi.github.io/OpenThematic/OpenThematic.html) · [Browser checks](https://seyyedalimarandi.github.io/OpenThematic/tests/workflow.html)
 
-Start a named project, paste or upload text, code passages, connect themes, optionally review agreement and export a report. Projects and searchable Tools open separately from your work.
+## 2.3.0-rc.1 · Guided thematic analysis
 
-از خانه پروژه را نام‌گذاری کنید، متن وارد کنید و پس از کدگذاری و ساخت مضامین، گزارش بگیرید. بازبینی دوکدگذار اختیاری است.
+Design → Method → Sources → Analysis → Review → Writing → Export. Design and method drafts are shared with the manuscript. Use the stage selector on mobile and the project strip on desktop. Save an encrypted file before closing.
+
+طراحی، روش، منابع پژوهش، تحلیل، بازبینی، نگارش و خروجی در یک مسیر قرار دارند. پاسخ‌های طراحی و روش در مقاله هم نمایش داده می‌شوند. برای نگهداری پروژه پیش از خروج پشتیبان رمزدار بگیرید.
 
 Follow the guided actions on the start page. Coverage counts original passages with a code applied directly or to a quotation. Joint review counts only current review marks for both coders. Neither is a reliability score.
 
 Under **Theme network**, search by passage, reference, source, code or theme. Filter by coder or incomplete path and download matching assignments as CSV.
 
-Under **Research report**, export text and multi-coder assignments as QDPX. Full source text is included. Memos are opt-in. The codebook is flat. Use evidence CSV for hierarchy and an encrypted backup for the full workspace. Interchange is export-only. Tested for XML parsing, Unicode offsets, repeated spans and reference integrity. External application compatibility still needs independent validation.
+Under **Export**, export text and multi-coder assignments as QDPX. Full source text is included. Memos are opt-in. The codebook is flat. Use evidence CSV for hierarchy and an encrypted backup for the full workspace. Interchange is export-only. Tested for XML parsing, Unicode offsets, repeated spans and reference integrity. External application compatibility still needs independent validation.
 
 در «شبکه مضامین» مسیر هر عبارت تا مضمون فراگیر را جست‌وجو کنید. در «گزارش و خروجی» فایل QDPX شامل متن کامل و کدگذاری هر دو نفر است. یادداشت‌ها اختیاری‌اند. برای حفظ ساختار مضامین، خروجی شواهد و برای ادامه کار، پشتیبان رمزگذاری‌شده بگیرید.
 
