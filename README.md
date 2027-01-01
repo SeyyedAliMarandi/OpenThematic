@@ -1,5 +1,7 @@
 # OpenThematic
 
+[Interactive demo](https://seyyedalimarandi.github.io/OpenThematic/) · [العربية](README.ar.md) · [Study and citation](STUDY.md) · [Contribute](CONTRIBUTING.md)
+
 [راهنمای فارسی](README.fa.md) · [Worked examples](examples) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
 OpenThematic is a small JavaScript library for researchers coding Persian and Arabic texts. It keeps source passages separate from normalized code labels and lets two coders compare decisions on passages they have both reviewed. It has no package dependencies.

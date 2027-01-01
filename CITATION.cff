@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite OpenThematic and record the commit used."
+title: OpenThematic
+type: software
+authors:
+  - family-names: Marandi
+    given-names: Seyyed Ali
+repository-code: "https://github.com/SeyyedAliMarandi/OpenThematic"
+license: MIT
+keywords:
+  - thematic analysis
+  - Persian
+  - Arabic
+  - intercoder agreement
