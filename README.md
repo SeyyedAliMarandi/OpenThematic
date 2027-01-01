@@ -1,6 +1,10 @@
 # OpenThematic
 
-## 2.1.0-rc.1 · Thematic analysis
+## 2.2.0-rc.1 · Guided thematic analysis
+
+Start a named project, paste or upload text, code passages, connect themes, optionally review agreement and export a report. Projects and searchable Tools open separately from your work.
+
+از خانه پروژه را نام‌گذاری کنید، متن وارد کنید و پس از کدگذاری و ساخت مضامین، گزارش بگیرید. بازبینی دوکدگذار اختیاری است.
 
 Follow the guided actions on the start page. Coverage counts original passages with a code applied directly or to a quotation. Joint review counts only current review marks for both coders. Neither is a reliability score.
 
@@ -14,7 +18,7 @@ Under **Research report**, export text and multi-coder assignments as QDPX. Full
 
 [راهنمای فارسی](README.fa.md) · [Worked examples](examples) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
-## Research workspace · 2.1 release candidate
+## Research workspace · 2.2 release candidate
 
 [Start in your browser](https://seyyedalimarandi.github.io/OpenThematic/) · [Workspace source](workspace/) · [راهنمای فارسی](workspace/README.fa.md) · [Sample provenance](workspace/docs/ARTICLE-SAMPLE.md)
 

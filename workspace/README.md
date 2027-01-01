@@ -1,6 +1,10 @@
 # OpenThematic
 
-## 2.1.0-rc.1 · Thematic analysis
+## 2.2.0-rc.1 · Guided thematic analysis
+
+Start a named project, paste or upload text, code passages, connect themes, optionally review agreement and export a report. Projects and searchable Tools open separately from your work.
+
+از خانه پروژه را نام‌گذاری کنید، متن وارد کنید و پس از کدگذاری و ساخت مضامین، گزارش بگیرید. بازبینی دوکدگذار اختیاری است.
 
 Follow the guided actions on the start page. Coverage counts original passages with a code applied directly or to a quotation. Joint review counts only current review marks for both coders. Neither is a reliability score.
 
@@ -14,7 +18,7 @@ Under **Research report**, export text and multi-coder assignments as QDPX. Full
 
 Build the standalone file with `python3 scripts/build_single.py` from this directory.
 
-Local-first guided academic manuscript and qualitative coding workspace for Persian, Arabic, and English research texts. **Development preview (v2.1.0-rc.1).** It is an independent open-source tool, not affiliated with OpenAI or any proprietary qualitative-analysis product.
+Local-first guided academic manuscript and qualitative coding workspace for Persian, Arabic, and English research texts. **Development preview (v2.2.0-rc.1).** It is an independent open-source tool, not affiliated with OpenAI or any proprietary qualitative-analysis product.
 
 The v0.9 interface includes original local vector icons, accessible navigation, a visual research workflow, responsive cards, and light/dark styling.
 

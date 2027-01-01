@@ -9,6 +9,7 @@ try:
         page=browser.new_page(accept_downloads=True)
         errors=[];page.on("pageerror",lambda e: errors.append(str(e)))
         page.goto("http://127.0.0.1:8767")
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=article]").click()
         assert "پژوهش جدید" in page.locator("#article-field").input_value()
         assert page.locator(".article-step").count()==32
@@ -32,7 +33,9 @@ try:
             f=pathlib.Path(tmp)/"manuscript.docx";dl.value.save_as(f)
             assert "عنوان پژوهش آزمایشی" in Document(f).paragraphs[0].text
         # Public example is independent and imported only on explicit request.
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#demo").click()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=article]").click()
         assert "تمرین آموزشی" in page.locator(".article-main").inner_text()
         page.get_by_role("button",name="پیش‌نمایش و خروجی مقاله").click()

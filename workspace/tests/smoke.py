@@ -11,44 +11,60 @@ try:
         page.on("request",lambda r: requests.append(r.url))
         page.goto("http://127.0.0.1:8765")
         assert page.locator("nav button svg.ui-icon").count()==19
-        assert page.locator(".hero-flow button svg.ui-icon").count()==4
-        assert page.locator(".module-card").count()==16
-        assert page.locator(".overview-metrics svg.ui-icon").count()==4
+        assert page.locator(".path-list button").count()==5
+        assert page.locator("#sidebar").is_hidden()
+        assert page.locator(".path-hero").is_visible()
         assert page.locator("svg.ui-icon:not([aria-hidden='true'])").count()==0
         assert page.locator("#save svg.ui-icon").count()==1
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=guide]").click()
         assert page.locator(".guide-step").count()==6
         page.locator(".guide-nav button").last.click()
         assert page.locator(".upload-drop").is_visible()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=cloud]").click()
         assert page.locator(".cloud-status").is_visible()
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#demo").click()
         assert page.locator(".import-strip").is_visible()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=citations]").click()
         assert "مرندی" in page.locator(".citation-card .citation-preview").inner_text()
         assert "علی" not in page.locator(".citation-card .citation-preview").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=coding]").click()
         assert "وظایف و اختیارات" in page.locator("#title").input_value()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=themes]").click()
         assert "وظایف و اختیارات" in page.locator("#workspace").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=integrations]").click()
         assert page.locator("#workspace").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=agreement]").click()
         assert "1.000" not in page.locator("#workspace").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=analytics]").click()
         assert page.locator("progress").count()==63
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=retrieval]").click()
         assert page.locator(".evidence").count()==94
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=sources]").click()
         assert page.locator(".evidence").count()==22
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=report]").click()
         assert page.locator("#evidence-report tbody tr").count()==94
         assert page.locator("#table-findings tbody tr").count()==104
         assert page.locator("#table-hierarchy tbody tr").count()==63
         page.locator("#en").click()
         assert "Research report" in page.locator("#workspace").inner_text()
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#new").click()
+        page.locator("#modal input").fill("Synthetic study")
+        page.locator("#confirm").click()
         assert page.locator("html").get_attribute("lang")=="en"
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#add-doc").click()
         page.locator("#modal input").nth(0).fill("Synthetic test")
         page.locator("#modal textarea").fill("First segment\nSecond segment")
@@ -64,14 +80,17 @@ try:
         project=page.locator("#project-switch").input_value()
         sample=page.locator("#project-switch option").first.get_attribute("value")
         assert project!=sample
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#project-switch").select_option(sample)
         assert page.locator(".segment").count()==94
         assert page.locator("#workspace").get_by_role("button",name="Example code",exact=True).count()==0
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#project-switch").select_option(project)
         assert page.locator(".segment").count()==2
         # switching clears selection; select the coded excerpt again
         page.locator(".segment").first.click()
         assert page.get_by_role("button",name="Example code",exact=True).get_attribute("aria-pressed")=="true"
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#title").fill("Independent synthetic project")
         page.locator("#workspace-save").click()
         page.locator("#modal input").nth(0).fill("a-strong-test-passphrase")
@@ -103,21 +122,28 @@ try:
             page.locator("#confirm").click()
             page.wait_for_selector("dialog",state="hidden")
             assert "First segment" in page.locator("#workspace").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=citations]").click()
         assert page.locator("#workspace").get_by_role("combobox").count()==2
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=visuals]").click()
         assert page.locator("canvas").count()==1
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=translation]").click()
         assert page.locator("#workspace").get_by_role("combobox").count()>=3
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=agreement]").click()
         assert page.get_by_role("button",name="Export encrypted reviewer copy").is_visible()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=settings]").click()
         assert page.get_by_role("combobox",name="Interface language").input_value()=="en"
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=sources]").click()
         page.get_by_role("button",name="Group & attributes").click()
         page.locator("#modal input").fill("Interviews")
         page.locator("#modal textarea").fill("Region=North")
         page.locator("#confirm").click()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=advanced]").click()
         page.get_by_role("button",name="Run query").click()
         assert "2 results" in page.locator("#workspace").inner_text()
@@ -126,6 +152,7 @@ try:
         page.get_by_label("Record a methodological decision").fill("Synthetic journal entry")
         page.get_by_role("button",name="Add dated entry").click()
         assert "Synthetic journal entry" in page.locator("#workspace").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=coding]").click()
         page.locator(".segment").first.click()
         page.get_by_text("Exact quotation and in-vivo coding",exact=True).click()
@@ -136,6 +163,7 @@ try:
         assert page.get_by_role("button",name="First",exact=True).get_attribute("aria-pressed")=="true"
         page.get_by_text("Exact quotation and in-vivo coding",exact=True).click()
         assert page.locator(".quote-highlight mark").count()==1
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=agreement]").click()
         assert page.get_by_label("Agreement unit scope").input_value()=="original"
         assert "Review is incomplete" in page.locator("#workspace").inner_text()
@@ -145,14 +173,17 @@ try:
         with page.expect_download() as adl:
             page.get_by_role("button",name="Export agreement and coverage CSV").click()
         assert adl.value.suggested_filename=="openthematic-agreement.csv"
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=report]").click()
         page.once("dialog",lambda d:d.accept())
         with page.expect_download() as pdl:
             page.get_by_role("button",name="Export provenance CSV").click()
         assert pdl.value.suggested_filename=="openthematic-provenance.csv"
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=matrix]").click()
         page.get_by_label("Columns").select_option("group")
         assert "Interviews" in page.locator(".matrix-table").inner_text()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=specialist]").click()
         page.get_by_label("Search term or phrase").fill("First")
         page.get_by_role("button",name="Search concordance").click()
@@ -164,17 +195,20 @@ try:
         assert "Interviews" in page.locator("#workspace").inner_text()
         page.get_by_role("button",name="Open document reader").click()
         assert page.locator(".reader-unit").count()==2
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=overview]").click()
         assert page.get_by_role("link",name="View bibliographic record").is_visible()
         assert page.get_by_role("button",name="Load article exercise").is_visible()
         page.get_by_role("button",name="Load article exercise").click()
         assert page.locator(".segment").count()==94
         assert page.get_by_role("button",name="+ New code",exact=True).is_visible()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=themes]").click()
         assert page.locator(".theme-graph").count()==1
         assert page.locator(".theme-graph-node").count()>1
         page.get_by_role("button",name="Retrieve theme evidence").click()
         assert page.get_by_role("button",name="Link evidence with selected role").first.is_visible()
+        page.locator("#mobile-nav").click()
         page.locator("nav [data-view=matrix]").click()
         assert page.locator(".matrix-table tbody tr").count()==63
         assert page.locator(".matrix-legend .swatch").count()==5
@@ -185,8 +219,10 @@ try:
         assert page.locator(".evidence").count()==count
         page.locator(".evidence").first.get_by_role("button",name="Open in coding").click()
         assert page.locator(".context-panel").count()==3
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#title").fill("Personal working copy")
         page.once("dialog",lambda d:d.accept())
+        if page.locator("#project-switch").is_hidden(): page.locator("#project-menu").click()
         page.locator("#demo").click()
         assert "Personal working copy" not in page.locator("#title").input_value()
         assert not errors, errors
