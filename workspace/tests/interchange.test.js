@@ -30,3 +30,10 @@ test('nested quotes retain original offsets and separate codes share one selecti
 test('reject empty project and keep incomplete evidence paths available',()=>{
  assert.throws(()=>A.qdpx(OT.empty()));assert.ok(A.evidenceIndex(fixture()).every(r=>!r.path.length));
 });
+test('HTML marks only jointly reviewed conflicts, escapes content and defaults to private memos',()=>{
+ const p=fixture(),s=p.segments[1];p.title='<script>unsafe</script>';p.notes[s.id]='internal memo';
+ assert.equal(A.reviewData(p).conflicts.length,0);
+ for(const who of ['A','B'])OT.reviewed(p,s.id,who,true);
+ const h=A.researchReport(p,'fa');
+ assert.equal(A.reviewData(p).conflicts.length,1);assert.match(h,/href="#u1"/);assert.doesNotMatch(h,/internal memo|<script>/);assert.match(A.researchReport(p,'en',true),/internal memo/);
+});

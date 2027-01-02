@@ -3,6 +3,10 @@ import base64,hashlib,pathlib,re,sys
 root=pathlib.Path(__file__).resolve().parents[1]
 def sha(s): return "'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'"
 html=(root/"index.html").read_text()
+# The standalone edition must not import network identity code.
+html=re.sub(r'<script src="src/account[.]js[^"]*"></script>', '', html)
+html=re.sub(r"script-src 'self' [^;]*;", "script-src 'self';",html)
+html=re.sub(r"connect-src 'self' [^;]*; frame-src [^;]*;", "connect-src 'none';",html)
 css=(root/"src/style.css").read_text()+"\n"+(root/"assets/interface-font.css").read_text()
 scripts=[(root/"src/core.js").read_text(),(root/"src/article-sample.js").read_text(),(root/"src/article.js").read_text(),(root/"src/article-ui.js").read_text(),(root/"src/app.js").read_text()]
 html=html.replace('script-src \'self\'; style-src \'self\'', 'script-src '+' '.join(sha(s) for s in scripts)+'; style-src '+sha(css))
